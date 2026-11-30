@@ -43,3 +43,23 @@ class TestStockMargin(BaseCommon):
         view = self.env.ref(
             'luis_botello_product_stock_margin.product_template_form_view_margin')
         self.assertIn(group, view.arch_db)
+
+    def test_sellers_optional_column(self):
+        """La lista de productos ofrece la columna Proveedores (todos) como opcional."""
+        tmpl = self.product.product_tmpl_id
+        self.assertFalse(tmpl.seller_partner_ids)
+        vendors = self.env['res.partner'].create([
+            {'name': 'Proveedor A'}, {'name': 'Proveedor B'}])
+        for vendor in vendors:
+            self.env['product.supplierinfo'].create({
+                'partner_id': vendor.id,
+                'product_tmpl_id': tmpl.id,
+                'price': 1.0,
+            })
+        self.assertEqual(tmpl.seller_partner_ids, vendors)
+        view = self.env['product.template'].get_view(
+            self.env.ref('product.product_template_tree_view').id, 'list')
+        arch = view['arch']
+        self.assertIn('seller_partner_ids', arch)
+        self.assertIn('optional="hide"', arch.split('seller_partner_ids')[1].split('/>')[0])
+        self.assertLess(arch.index('seller_partner_ids'), arch.index('name="list_price"'))

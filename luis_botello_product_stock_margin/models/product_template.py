@@ -19,6 +19,18 @@ class ProductTemplate(models.Model):
         help="Margen sobre el precio de venta: (precio - coste) / precio.",
     )
 
+    seller_partner_ids = fields.Many2many(
+        'res.partner',
+        string='Proveedores',
+        compute='_compute_seller_partner_ids',
+        help="Proveedores de la pestaña Compra de la ficha del producto.",
+    )
+
+    @api.depends('seller_ids.partner_id')
+    def _compute_seller_partner_ids(self):
+        for product in self:
+            product.seller_partner_ids = product.seller_ids.partner_id
+
     @api.depends('list_price', 'standard_price')
     @api.depends_context('company')
     def _compute_margin(self):
