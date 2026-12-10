@@ -9,6 +9,16 @@
                 <i class="fa fa-calculator me-1"/>
             </button>
         </xpath>
+        <xpath expr="//div[hasclass('bg-light')]" position="before">
+            <div t-if="!state.loading and state.cashDetails"
+                 class="o_closing_opening_balance p-3 bg-light rounded mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-4 fw-bold">Saldo inicial</span>
+                    <span class="fs-4 fw-bolder"
+                          t-esc="formatCurrency(state.sessionData.opening_balance || 0)"/>
+                </div>
+            </div>
+        </xpath>
     </t>
 </templates>
 

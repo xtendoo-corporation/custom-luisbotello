@@ -22,6 +22,12 @@ class PosSession(models.Model):
     qty_002 = fields.Integer(string="Cantidad 0,02€", default=0)
     qty_001 = fields.Integer(string="Cantidad 0,01€", default=0)
 
+    def get_closing_control_data_non_touch(self):
+        """Añade el saldo inicial de caja al popup de cierre."""
+        data = super().get_closing_control_data_non_touch()
+        data["opening_balance"] = self.cash_register_balance_start or 0.0
+        return data
+
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
         # Misma cookie de bloqueo que pos.config._search (ver
