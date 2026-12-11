@@ -77,3 +77,12 @@ class TestPurchaseLineLocation(TransactionCase):
         lines = self.env['purchase.order.line'].search([('product_id', '=', self.product.id)])
         self.assertEqual(set(lines.mapped('dest_location_id')), {self.loc_a, self.loc_b})
         self.assertEqual(len(lines), 2)
+
+    def test_order_receipt_location_names(self):
+        po = self._create_po([(1, self.loc_a), (1, self.loc_b)])
+        self.assertIn(self.loc_a.complete_name, po.dest_location_names)
+        self.assertIn(self.loc_b.complete_name, po.dest_location_names)
+        po.order_line.dest_location_id = False
+        self.assertEqual(
+            po.dest_location_names,
+            po.picking_type_id.default_location_dest_id.complete_name)

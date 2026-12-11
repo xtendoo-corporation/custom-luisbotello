@@ -90,3 +90,18 @@ msgstr "Se ha alcanzado el mejor tramo de descuento."
 #: code:addons/luisbotello_purchase_line_location/static/src/widgets/seller_tiers_widget.js:0
 msgid "Add %(missing)s more to reach %(min)s (%(discount)s% discount)."
 msgstr "Añade %(missing)s más para llegar a %(min)s (%(discount)s% de descuento)."
+
+#. module: luisbotello_purchase_line_location
+#: model:ir.model.fields,field_description:luisbotello_purchase_line_location.field_purchase_order__dest_location_names
+msgid "Receipt Location"
+msgstr "Ubicación de recepción"
+
+#. module: luisbotello_purchase_line_location
+#: model:ir.model.fields,help:luisbotello_purchase_line_location.field_purchase_order__dest_location_names
+msgid ""
+"Warehouse location(s) where this purchase is received: the destination set "
+"on the lines or, if none, the default destination of the operation type."
+msgstr ""
+"Ubicación(es) del almacén donde se recepciona esta compra: el destino "
+"indicado en las líneas o, si no hay, el destino por defecto del tipo de "
+"operación."
