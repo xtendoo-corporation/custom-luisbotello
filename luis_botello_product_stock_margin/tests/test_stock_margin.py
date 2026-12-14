@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo.tests import tagged
 from odoo.addons.base.tests.common import BaseCommon
 
@@ -33,6 +35,15 @@ class TestStockMargin(BaseCommon):
         quants = self.env['stock.quant'].search(action['domain'])
         self.assertEqual(sum(quants.mapped('quantity')), 7.0)
         self.assertEqual(quants.warehouse_id, wh)
+
+    def test_stock_by_warehouse_quantities_next_to_group_name(self):
+        """Las cantidades van justo tras el almacén para verse junto al nombre del grupo."""
+        view = self.env.ref(
+            'luis_botello_product_stock_margin.view_stock_by_warehouse_list')
+        names = [n.get('name') for n in etree.fromstring(view.arch).iter('field')]
+        self.assertEqual(
+            names[:4],
+            ['warehouse_id', 'quantity', 'reserved_quantity', 'available_quantity'])
 
     def test_margin_restricted_to_margin_group(self):
         """El margen deja deducir el coste: solo para «Mostrar Márgenes y Costes»."""
