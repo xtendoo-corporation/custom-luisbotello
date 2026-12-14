@@ -45,6 +45,35 @@ class TestStockMargin(BaseCommon):
             names[:4],
             ['warehouse_id', 'quantity', 'reserved_quantity', 'available_quantity'])
 
+    def test_history_button_opens_product_moves_of_the_warehouse(self):
+        wh = self.env['stock.warehouse'].search([], limit=1)
+        other_wh = self.env['stock.warehouse'].create(
+            {'name': 'Otro almacén', 'code': 'OTW'})
+        quants = self.env['stock.quant'].with_context(inventory_mode=True)
+        for warehouse, qty in ((wh, 5.0), (other_wh, 3.0)):
+            quants.create({
+                'product_id': self.product.id,
+                'location_id': warehouse.lot_stock_id.id,
+                'inventory_quantity': qty,
+            }).action_apply_inventory()
+        quant = self.env['stock.quant'].search([
+            ('product_id', '=', self.product.id),
+            ('location_id', '=', wh.lot_stock_id.id)])
+        action = quant.action_view_history_by_warehouse()
+        self.assertEqual(action['res_model'], 'stock.move.line')
+        lines = self.env['stock.move.line'].search(action['domain'])
+        self.assertTrue(lines)
+        self.assertEqual(lines.product_id, self.product)
+        self.assertEqual(sum(lines.mapped('quantity')), 5.0)
+        self.assertIn(self.product.display_name, action['name'])
+
+    def test_history_button_in_warehouse_list(self):
+        view = self.env.ref(
+            'luis_botello_product_stock_margin.view_stock_by_warehouse_list')
+        buttons = etree.fromstring(view.arch).xpath('//button')
+        self.assertEqual(
+            [b.get('name') for b in buttons], ['action_view_history_by_warehouse'])
+
     def test_margin_restricted_to_margin_group(self):
         """El margen deja deducir el coste: solo para «Mostrar Márgenes y Costes»."""
         group = 'luis_botello_permisions.group_show_margin'
