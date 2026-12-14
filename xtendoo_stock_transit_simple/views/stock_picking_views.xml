@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_transit_simple" model="ir.ui.view">
+        <field name="name">stock.picking.form.transit.simple</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="is_transit_outbound" invisible="1"/>
+                <button name="action_send_to_warehouse" type="object" string="Enviar"
+                        class="btn-primary" data-hotkey="e"
+                        invisible="not is_transit_outbound or state not in ('draft', 'confirmed', 'waiting', 'assigned')"
+                        confirm="¿Enviar la mercancía al almacén destino?"/>
+            </xpath>
+            <!-- En las salidas a tránsito el único botón es «Enviar» -->
+            <xpath expr="//button[@name='button_validate'][hasclass('oe_highlight')]" position="attributes">
+                <attribute name="invisible">state in ('draft', 'confirmed', 'done', 'cancel') or is_transit_outbound</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_validate'][hasclass('o_btn_validate')]" position="attributes">
+                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or is_transit_outbound</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <field name="transit_state" invisible="1"/>
+                <widget name="web_ribbon" title="En camino" bg_color="text-bg-warning"
+                        invisible="transit_state != 'in_transit'"/>
+                <widget name="web_ribbon" title="Entregado" bg_color="text-bg-success"
+                        invisible="transit_state != 'delivered'"/>
+            </xpath>
+            <xpath expr="//field[@name='next_picking_type_id']" position="before">
+                <field name="transit_dest_warehouse_id"
+                       options="{'no_create': True, 'no_open': True}"
+                       invisible="not is_transit_outbound"
+                       required="is_transit_outbound and state == 'draft'"
+                       readonly="state in ('done', 'cancel')"/>
+            </xpath>
+            <xpath expr="//field[@name='next_picking_type_id']" position="attributes">
+                <attribute name="groups">base.group_no_one</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_transit_simple" model="ir.ui.view">
+        <field name="name">stock.picking.list.transit.simple</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="after">
+                <field name="transit_state" widget="badge" optional="show"
+                       decoration-warning="transit_state == 'in_transit'"
+                       decoration-success="transit_state == 'delivered'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_picking_internal_search_transit_simple" model="ir.ui.view">
+        <field name="name">stock.picking.search.transit.simple</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <filter name="draft" position="before">
+                <filter name="in_transit" string="En camino" domain="[('transit_state', '=', 'in_transit')]"/>
+                <filter name="delivered_transit" string="Entregado (tránsito)" domain="[('transit_state', '=', 'delivered')]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+</odoo>
