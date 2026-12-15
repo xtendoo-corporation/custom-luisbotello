@@ -42,12 +42,18 @@ class ProductTemplate(models.Model):
             )
 
     def action_view_stock_by_warehouse(self):
-        """Stock disponible de las variantes, agrupado por almacén."""
+        """Stock de las variantes (interno y en tránsito), agrupado por almacén."""
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id(
             'luis_botello_product_stock_margin.action_stock_by_warehouse')
+        # Internas, y también las de tránsito que cuelgan de un almacén
+        # (p. ej. «Furgón de tránsito»), para ver lo que va en camino.
         action['domain'] = [
             ('product_tmpl_id', '=', self.id),
+            '|',
             ('location_id.usage', '=', 'internal'),
+            '&',
+            ('location_id.usage', '=', 'transit'),
+            ('location_id.warehouse_id', '!=', False),
         ]
         return action
