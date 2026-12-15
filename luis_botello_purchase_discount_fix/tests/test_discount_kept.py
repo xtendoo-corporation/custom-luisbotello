@@ -52,3 +52,39 @@ class TestDiscountKept(TransactionCase):
             line.discount1 = 12.0
         order = form.save()
         self.assertEqual(order.order_line.discount1, 12.0)
+
+    def test_typed_discount_reaches_subtotal_on_new_line_in_form(self):
+        """El descuento escrito en Disc. 1 debe aplicarse al importe al guardar."""
+        form = Form(self.env['purchase.order'])
+        form.partner_id = self.partner
+        with form.order_line.new() as line:
+            line.product_id = self.product
+            line.product_qty = 4
+            line.discount1 = 10.0
+        order = form.save()
+        line = order.order_line
+        self.assertAlmostEqual(line.discount, 10.0)
+        self.assertAlmostEqual(
+            line.price_subtotal, round(4 * line.price_unit * 0.9, 2), places=2)
+
+    def test_typed_discount_reaches_subtotal_after_qty_change(self):
+        order = self._order()
+        line = order.order_line
+        line.discount1 = 10.0
+        line.product_qty = 8
+        self.assertAlmostEqual(line.discount, 10.0)
+        self.assertAlmostEqual(
+            line.price_subtotal, round(8 * line.price_unit * 0.9, 2), places=2)
+
+    def test_chained_discounts_aggregate_on_creation(self):
+        order = self.env['purchase.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [(0, 0, {
+                'product_id': self.product.id, 'product_qty': 4,
+                'discount1': 10.0, 'discount2': 5.0,
+            })],
+        })
+        line = order.order_line
+        self.assertAlmostEqual(line.discount, 14.5)
+        self.assertAlmostEqual(
+            line.price_subtotal, round(4 * line.price_unit * 0.855, 2), places=2)

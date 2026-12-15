@@ -36,6 +36,16 @@ class PurchaseOrderLine(models.Model):
                 self[fname] for fname in self._get_multiple_discount_field_names())
         return self.seller_discounts_key == self._discounts_key()
 
+    @api.depends('product_qty', 'product_uom_id', 'company_id', 'order_id.partner_id')
+    def _compute_price_unit_and_date_planned_and_name(self):
+        super()._compute_price_unit_and_date_planned_and_name()
+        # El estándar de purchase y luis_botello_cost_price vuelven a poner
+        # `discount` con el descuento único de la tarifa del proveedor (0 si no
+        # tiene), y eso borra el total de discount1..3 escritos en la línea:
+        # el campo se veía bien pero el subtotal salía sin descuento. Se
+        # restablece siempre el agregado de discount1..3.
+        self._compute_discount()
+
     def _compute_discounts(self):
         to_compute = self.filtered(lambda line: line._discounts_need_recompute())
         if to_compute:
