@@ -89,3 +89,18 @@ class TestLocationsReadonlyViews(TransactionCase):
 
     def test_stock_move_line_form(self):
         self._check('stock.view_move_line_form')
+
+
+class TestPickingLocationsReadonly(TransactionCase):
+    def test_picking_form_locations_readonly_in_extra_page(self):
+        from lxml import etree
+        self.env.user.group_ids = [(4, self.env.ref('stock.group_stock_multi_locations').id)]
+        res = self.env['stock.picking'].get_view(self.env.ref('stock.view_picking_form').id, 'form')
+        tree = etree.fromstring(res['arch'])
+        for fname in ('location_id', 'location_dest_id'):
+            main = tree.xpath("//sheet/group//group/field[@name='%s']" % fname)
+            self.assertFalse(main,
+                             "%s no debe estar en la cabecera" % fname)
+            nodes = tree.xpath("//page[@name='extra']//field[@name='%s']" % fname)
+            self.assertTrue(nodes, "%s debe estar en Info adicional" % fname)
+            self.assertIn(nodes[0].get('readonly'), ('1', 'True'))

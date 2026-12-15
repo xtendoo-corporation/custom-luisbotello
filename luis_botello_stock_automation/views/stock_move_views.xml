@@ -88,4 +88,20 @@
             </xpath>
         </field>
     </record>
+
+    <record id="view_picking_form_inherit_locations_readonly" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.locations.readonly</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='picking_type_id']/following-sibling::field[@name='location_id'][@groups='stock.group_stock_multi_locations']" position="replace"/>
+            <xpath expr="//field[@name='picking_type_id']/following-sibling::field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']" position="replace"/>
+            <xpath expr="//group[@name='other_infos']" position="inside">
+                <field name="location_id" readonly="1" force_save="1" options="{'no_create': True, 'no_open': True}"
+                       groups="stock.group_stock_multi_locations" invisible="picking_type_code == 'incoming'"/>
+                <field name="location_dest_id" readonly="1" force_save="1" options="{'no_create': True, 'no_open': True}"
+                       groups="stock.group_stock_multi_locations" invisible="picking_type_code == 'outgoing'"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
