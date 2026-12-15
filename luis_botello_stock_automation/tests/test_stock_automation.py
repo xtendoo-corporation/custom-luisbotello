@@ -104,3 +104,12 @@ class TestPickingLocationsReadonly(TransactionCase):
             nodes = tree.xpath("//page[@name='extra']//field[@name='%s']" % fname)
             self.assertTrue(nodes, "%s debe estar en Info adicional" % fname)
             self.assertIn(nodes[0].get('readonly'), ('1', 'True'))
+
+    def test_picking_form_locations_hidden_in_internal(self):
+        from lxml import etree
+        self.env.user.group_ids = [(4, self.env.ref('stock.group_stock_multi_locations').id)]
+        res = self.env['stock.picking'].get_view(self.env.ref('stock.view_picking_form').id, 'form')
+        tree = etree.fromstring(res['arch'])
+        for fname in ('location_id', 'location_dest_id'):
+            node = tree.xpath("//page[@name='extra']//field[@name='%s']" % fname)[0]
+            self.assertIn("'internal'", node.get('invisible'))
