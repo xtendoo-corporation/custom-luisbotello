@@ -13,6 +13,43 @@
         </field>
     </record>
 
+    <!-- Ubicaciones de origen/destino: solo lectura y en "Información adicional" -->
+    <record id="view_move_form_inherit_locations_readonly" model="ir.ui.view">
+        <field name="name">stock.move.form.inherit.locations.readonly</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_grp_col1']/field[@name='location_id']" position="replace"/>
+            <xpath expr="//group[@name='main_grp_col1']/field[@name='location_dest_id']" position="replace"/>
+            <xpath expr="//group[@name='origin_grp']" position="before">
+                <group name="additional_info_grp" string="Información adicional" colspan="2">
+                    <group name="additional_info_locations">
+                        <field name="location_id" readonly="1" force_save="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="location_dest_id" readonly="1" force_save="1" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_line_form_inherit_locations_readonly" model="ir.ui.view">
+        <field name="name">stock.move.line.form.inherit.locations.readonly</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_move_line_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group/group/field[@name='location_id'][@groups]" position="replace"/>
+            <xpath expr="//group/group/field[@name='location_dest_id'][@groups]" position="replace"/>
+            <xpath expr="//sheet/group" position="after">
+                <group name="additional_info_grp" string="Información adicional">
+                    <group name="additional_info_locations">
+                        <field name="location_id" readonly="1" force_save="1" options="{'no_create': True, 'no_open': True}" groups="stock.group_stock_multi_locations"/>
+                        <field name="location_dest_id" readonly="1" force_save="1" options="{'no_create': True, 'no_open': True}" groups="stock.group_stock_multi_locations"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_stock_move_operations_inherit_automation" model="ir.ui.view">
         <field name="name">stock.move.operations.inherit.automation</field>
         <field name="model">stock.move</field>

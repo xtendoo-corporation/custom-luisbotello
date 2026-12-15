@@ -67,3 +67,25 @@ class TestStockAutomation(TransactionCase):
         self.assertTrue(next_picking, "Debería haberse creado un albarán hijo")
         self.assertEqual(next_picking.move_ids.product_uom_qty, 5)
 
+
+
+class TestLocationsReadonlyViews(TransactionCase):
+    """Ubicaciones origen/destino de solo lectura en 'Información adicional'."""
+
+    def _check(self, xmlid):
+        model = 'stock.move' if 'view_move_form' in xmlid else 'stock.move.line'
+        res = self.env[model].get_view(self.env.ref(xmlid).id, 'form')
+        from lxml import etree
+        tree = etree.fromstring(res['arch'])
+        group = tree.xpath("//group[@name='additional_info_grp']")
+        self.assertTrue(group, "Debe existir el grupo Información adicional")
+        for fname in ('location_id', 'location_dest_id'):
+            nodes = group[0].xpath(".//field[@name='%s']" % fname)
+            self.assertTrue(nodes, "%s debe estar en Información adicional" % fname)
+            self.assertIn(nodes[0].get('readonly'), ('1', 'True'))
+
+    def test_stock_move_form(self):
+        self._check('stock.view_move_form')
+
+    def test_stock_move_line_form(self):
+        self._check('stock.view_move_line_form')
