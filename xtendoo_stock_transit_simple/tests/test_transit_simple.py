@@ -153,3 +153,15 @@ class TestTransitSimple(TransactionCase):
         arch = self.env["stock.picking"].get_view(view_type="form")["arch"]
         self.assertEqual(arch.count("or is_transit_outbound"), 2)
         self.assertIn('name="action_send_to_warehouse"', arch)
+
+    def test_draft_receipt_leg_has_no_ribbon(self):
+        """Un traslado nuevo «Tránsito → almacén» en borrador no está «en camino»."""
+        draft = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.type_in_b.id,
+                "location_id": self.transit.id,
+                "location_dest_id": self.wh_b.lot_stock_id.id,
+            }
+        )
+        self.assertEqual(draft.state, "draft")
+        self.assertFalse(draft.transit_state)

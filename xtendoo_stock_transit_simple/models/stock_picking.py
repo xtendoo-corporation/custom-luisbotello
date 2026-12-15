@@ -70,7 +70,8 @@ class StockPicking(models.Model):
                 # Tramo de recepción: lo que falta por recibir está en camino.
                 if picking.state == "done":
                     state = "delivered"
-                elif picking.state != "cancel":
+                elif picking.state in ("waiting", "confirmed", "assigned"):
+                    # Un borrador (p. ej. un traslado nuevo) aún no ha enviado nada.
                     state = "in_transit"
             elif to_transit and not from_transit and picking.state == "done":
                 # Tramo de salida ya enviado: depende de su(s) recepción(es).
