@@ -42,8 +42,7 @@ class PurchaseOrderLine(models.Model):
         """Sustituye el precio de la tarifa de proveedor por el coste fijo o,
         si no tiene, por el coste de la ficha."""
         self.ensure_one()
-        self.discount = self.selected_seller_id.discount or 0.0
-        self._reset_price_unit(self._get_product_cost_price(
+        cost_price = self._get_product_cost_price(
             self.product_id,
             self.product_uom_id,
             self.product_id.supplier_taxes_id,
@@ -51,7 +50,16 @@ class PurchaseOrderLine(models.Model):
             self.company_id,
             self.currency_id,
             self.date_order or fields.Date.context_today(self),
-        ))
+        )
+        if not cost_price:
+            # Coste 0 = producto sin coste todavía (p. ej. recién creado): no es
+            # un coste real y no debe pisar el precio de la línea. Antes, al
+            # confirmar, Odoo daba de alta la tarifa del proveedor con el
+            # precio escrito, se recalculaba la línea y el precio quedaba a 0
+            # (y así llegaba a la recepción y a la factura).
+            return
+        self.discount = self.selected_seller_id.discount or 0.0
+        self._reset_price_unit(cost_price)
 
     @api.model
     def _get_product_cost_price(self, product, uom, product_taxes, taxes, company, currency, date):

@@ -14,7 +14,8 @@ class PurchaseCostPriceCommon(BaseCommon):
             'seller_ids': [(0, 0, {
                 'partner_id': cls.vendor.id,
                 'price': 20.0,
-                'discount': 10.0,
+                # purchase_triple_discount: discount se calcula desde discount1..3
+                'discount1': 10.0,
             })],
         })
 
@@ -43,7 +44,7 @@ class PurchaseCostPriceCommon(BaseCommon):
         orderpoint._procure_orderpoint_confirm()
         line = self.env['purchase.order.line'].search([('orderpoint_id', '=', orderpoint.id)])
         self.assertTrue(line)
-        self.assertEqual(line.discount, 10.0)
+        self.assertAlmostEqual(line.discount, 10.0)
         return line
 
 
@@ -54,7 +55,7 @@ class TestPurchaseCostPrice(PurchaseCostPriceCommon):
         line = self._new_line()
         self.assertEqual(line.price_unit, 12.0)
         # el descuento sigue siendo el del tramo del proveedor
-        self.assertEqual(line.discount, 10.0)
+        self.assertAlmostEqual(line.discount, 10.0)
 
     def test_cost_price_rounded_to_currency(self):
         self.product.standard_price = 8.123456
@@ -100,7 +101,7 @@ class TestPurchaseFixedCost(PurchaseCostPriceCommon):
         line = self._new_line()
         self.assertEqual(line.price_unit, 10.0)
         # el descuento sigue siendo el del tramo del proveedor
-        self.assertEqual(line.discount, 10.0)
+        self.assertAlmostEqual(line.discount, 10.0)
         line.product_qty = 5
         self.assertEqual(line.price_unit, 10.0)
 
@@ -182,3 +183,49 @@ class TestPurchaseFixedCost(PurchaseCostPriceCommon):
         self.product.fixed_cost = 0.0
         line.price_unit = 50.0
         self.assertFalse(line._onchange_price_unit_fixed_cost())
+
+
+@tagged('post_install', '-at_install')
+class TestPurchaseZeroCost(PurchaseCostPriceCommon):
+
+    def _new_product(self):
+        return self.env['product.product'].create({
+            'name': 'Producto nuevo sin coste', 'is_storable': True, 'type': 'consu',
+        })
+
+    def test_typed_price_survives_confirmation_when_cost_is_zero(self):
+        """Producto recién creado (coste 0): al confirmar se da de alta la tarifa
+        del proveedor y el precio escrito no debe volver a 0."""
+        product = self._new_product()
+        po = Form(self.env['purchase.order'])
+        po.partner_id = self.vendor
+        with po.order_line.new() as line:
+            line.product_id = product
+            line.product_qty = 5
+            line.price_unit = 10.0
+        order = po.save()
+        order.button_confirm()
+        self.assertEqual(order.order_line.price_unit, 10.0)
+
+    def test_typed_price_reaches_invoice_when_cost_is_zero(self):
+        product = self._new_product()
+        po = Form(self.env['purchase.order'])
+        po.partner_id = self.vendor
+        with po.order_line.new() as line:
+            line.product_id = product
+            line.product_qty = 5
+            line.price_unit = 10.0
+        order = po.save()
+        order.button_confirm()
+        order.picking_ids.move_ids.quantity = 5
+        order.picking_ids.button_validate()
+        order.action_create_invoice()
+        self.assertEqual(order.invoice_ids.invoice_line_ids.price_unit, 10.0)
+
+    def test_vendor_price_used_when_cost_is_zero(self):
+        """Sin coste en la ficha se queda el precio de la tarifa, no 0."""
+        product = self.env['product.product'].create({
+            'name': 'Con tarifa y sin coste',
+            'seller_ids': [(0, 0, {'partner_id': self.vendor.id, 'price': 20.0})],
+        })
+        self.assertEqual(self._new_line(product).price_unit, 20.0)

@@ -1,6 +1,6 @@
 {
     'name': 'Luis Botello Cost Price',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'category': 'Inventory/Purchase',
     'summary': 'Coste fijo o coste de la ficha como precio por defecto en las líneas de compra',
     'author': 'Xtendoo',
