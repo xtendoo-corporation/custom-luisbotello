@@ -24,6 +24,14 @@ class StockQuant(models.Model):
             ]
             place_name = self.location_id.display_name
         action['domain'] = [('product_id', '=', self.product_id.id)] + place
+        # Lista propia con el botón «Ver factura» (la estándar no se toca).
+        view = self.env.ref(
+            'luis_botello_product_stock_margin.view_move_line_history_list')
+        action['view_id'] = [view.id, view.name]
+        action['views'] = [
+            (view.id, 'list') if mode == 'list' else (False, mode)
+            for mode in action['view_mode'].split(',')
+        ]
         action['name'] = self.env._(
             "Histórico: %(product)s - %(place)s",
             product=self.product_id.display_name, place=place_name)

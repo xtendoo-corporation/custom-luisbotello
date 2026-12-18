@@ -18,6 +18,21 @@
         </field>
     </record>
 
+    <record id="view_move_line_history_list" model="ir.ui.view">
+        <field name="name">stock.move.line.list.history.invoice</field>
+        <field name="model">stock.move.line</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="stock.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <!-- Solo en movimientos con proveedor o cliente (compra/venta) -->
+                <button name="action_view_related_invoice" type="object"
+                        string="Ver factura" icon="fa-file-text-o" class="btn-link"
+                        invisible="location_usage not in ('supplier', 'customer') and location_dest_usage not in ('supplier', 'customer')"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="action_stock_by_warehouse" model="ir.actions.act_window">
         <field name="name">Stock por almacén</field>
         <field name="res_model">stock.quant</field>

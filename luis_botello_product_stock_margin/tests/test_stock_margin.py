@@ -1,5 +1,6 @@
 from lxml import etree
 
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.addons.base.tests.common import BaseCommon
 
@@ -103,3 +104,67 @@ class TestStockMargin(BaseCommon):
         self.assertIn('seller_partner_ids', arch)
         self.assertIn('optional="hide"', arch.split('seller_partner_ids')[1].split('/>')[0])
         self.assertLess(arch.index('seller_partner_ids'), arch.index('name="list_price"'))
+
+
+@tagged('post_install', '-at_install')
+class TestHistoryRelatedInvoice(BaseCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.vendor = cls.env['res.partner'].create({'name': 'Proveedor historial'})
+        cls.product = cls.env['product.product'].create({
+            'name': 'Producto historial', 'is_storable': True,
+            'purchase_method': 'receive', 'standard_price': 3.0,
+        })
+        cls.po = cls.env['purchase.order'].create({
+            'partner_id': cls.vendor.id,
+            'order_line': [(0, 0, {
+                'product_id': cls.product.id, 'product_qty': 4.0, 'price_unit': 3.0})],
+        })
+        cls.po.button_confirm()
+        cls.picking = cls.po.picking_ids
+        cls.picking.move_ids.quantity = 4.0
+        cls.picking.move_ids.picked = True
+        cls.picking.button_validate()
+        cls.move_line = cls.picking.move_line_ids
+
+    def _invoice(self):
+        self.po.action_create_invoice()
+        return self.po.invoice_ids
+
+    def test_no_invoice_raises(self):
+        with self.assertRaises(UserError):
+            self.move_line.action_view_related_invoice()
+
+    def test_single_invoice_opens_form(self):
+        bill = self._invoice()
+        action = self.move_line.action_view_related_invoice()
+        self.assertEqual(action['res_model'], 'account.move')
+        self.assertEqual(action['view_mode'], 'form')
+        self.assertEqual(action['res_id'], bill.id)
+
+    def test_several_invoices_open_list(self):
+        bill = self._invoice()
+        bill2 = bill.copy()
+        bill2.invoice_line_ids.purchase_line_id = self.po.order_line
+        action = self.move_line.action_view_related_invoice()
+        self.assertEqual(action['view_mode'], 'list,form')
+        self.assertEqual(set(action['domain'][0][2]), set((bill | bill2).ids))
+
+    def test_history_action_uses_invoice_button_view(self):
+        wh = self.picking.picking_type_id.warehouse_id
+        quant = self.env['stock.quant'].search([
+            ('product_id', '=', self.product.id),
+            ('location_id', '=', wh.lot_stock_id.id)])
+        action = quant.action_view_history_by_warehouse()
+        view = self.env.ref(
+            'luis_botello_product_stock_margin.view_move_line_history_list')
+        self.assertEqual(action['view_id'][0], view.id)
+        self.assertIn((view.id, 'list'), action['views'])
+        buttons = etree.fromstring(
+            self.env['stock.move.line'].get_view(view.id)['arch']).xpath('//button')
+        self.assertEqual(
+            [b.get('name') for b in buttons], ['action_view_related_invoice'])
+        self.assertEqual(
+            self.env.ref('stock.view_move_line_tree').arch_db.count('action_view_related_invoice'), 0)
