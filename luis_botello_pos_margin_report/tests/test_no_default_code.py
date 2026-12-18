@@ -167,3 +167,17 @@ class TestCodeNotGroupable(TransactionCase):
                 self.env.ref(xmlid).id, 'search')['arch']
             self.assertNotIn("'group_by': 'product_default_code'", arch)
             self.assertNotIn('"group_by": "product_default_code"', arch)
+
+
+@tagged('post_install', '-at_install')
+class TestPivotModelBundle(TransactionCase):
+
+    def test_pivot_patch_in_lazy_bundle(self):
+        """El parche extiende PivotModel, que vive en el bundle lazy (no en el eager)."""
+        asset = '/luis_botello_pos_margin_report/static/src/pivot/pivot_model.js'
+
+        def paths(bundle):
+            return [p[0] for p in self.env['ir.asset']._get_asset_paths(bundle, {})]
+
+        self.assertNotIn(asset, paths('web.assets_backend'))
+        self.assertIn(asset, paths('web.assets_backend_lazy'))

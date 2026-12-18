@@ -10,7 +10,9 @@
         'views/pos_order_report_views.xml',
     ],
     'assets': {
-        'web.assets_backend': [
+        # La vista pivot de Odoo 19 está en el bundle lazy: el parche debe ir ahí,
+        # si no falla la carga de módulos JS en todo el backend.
+        'web.assets_backend_lazy': [
             'luis_botello_pos_margin_report/static/src/pivot/pivot_model.js',
         ],
     },
