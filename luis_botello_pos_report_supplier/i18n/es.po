@@ -9,7 +9,33 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: luis_botello_pos_report_supplier
+#: model:ir.model.fields,help:luis_botello_pos_report_supplier.field_report_pos_order__stock_qty
+msgid ""
+"Current on-hand quantity in the warehouse of the order's point of sale."
+msgstr ""
+"Existencias actuales en el almacén del punto de venta del pedido."
+
+#. module: luis_botello_pos_report_supplier
+#: model:ir.model.fields,help:luis_botello_pos_report_supplier.field_report_pos_order__supplier_id
+msgid ""
+"First vendor of the product (lowest sequence). Searching by \"Vendor\" "
+"matches any of its vendors."
+msgstr ""
+"Primer proveedor del producto (menor secuencia). Al buscar por \"Proveedor\" "
+"se encuentran todos sus proveedores."
+
+#. module: luis_botello_pos_report_supplier
 #: model:ir.model.fields,field_description:luis_botello_pos_report_supplier.field_report_pos_order__supplier_id
+#: model_terms:ir.ui.view,arch_db:luis_botello_pos_report_supplier.view_report_pos_order_search_supplier
+msgid "Main Vendor"
+msgstr "Proveedor principal"
+
+#. module: luis_botello_pos_report_supplier
+#: model:ir.model.fields,field_description:luis_botello_pos_report_supplier.field_report_pos_order__stock_qty
+msgid "Stock"
+msgstr "Stock"
+
+#. module: luis_botello_pos_report_supplier
 #: model_terms:ir.ui.view,arch_db:luis_botello_pos_report_supplier.view_report_pos_order_search_supplier
 msgid "Vendor"
 msgstr "Proveedor"

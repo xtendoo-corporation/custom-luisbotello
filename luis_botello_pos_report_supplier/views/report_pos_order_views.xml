@@ -5,11 +5,15 @@
         <field name="model">report.pos.order</field>
         <field name="inherit_id" ref="point_of_sale.view_report_pos_order_search"/>
         <field name="arch" type="xml">
+            <!-- Search on every vendor line of the product, not only the main
+                 one stored in supplier_id. product.supplierinfo record rules
+                 keep lines of other companies out. -->
             <field name="product_categ_id" position="after">
-                <field name="supplier_id"/>
+                <field name="supplier_id" string="Vendor"
+                    filter_domain="[('product_tmpl_id.seller_ids', 'any', [('partner_id', 'child_of', raw_value)])]"/>
             </field>
             <filter name="product_category" position="after">
-                <filter string="Vendor" name="group_supplier" context="{'group_by': 'supplier_id'}"/>
+                <filter string="Main Vendor" name="group_supplier" context="{'group_by': 'supplier_id'}"/>
             </filter>
         </field>
     </record>

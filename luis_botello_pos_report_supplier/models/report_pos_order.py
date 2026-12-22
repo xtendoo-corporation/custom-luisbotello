@@ -4,7 +4,10 @@ from odoo import fields, models
 class ReportPosOrder(models.Model):
     _inherit = 'report.pos.order'
 
-    supplier_id = fields.Many2one('res.partner', string='Vendor', readonly=True)
+    supplier_id = fields.Many2one(
+        'res.partner', string='Main Vendor', readonly=True,
+        help='First vendor of the product (lowest sequence). Searching by '
+             '"Vendor" matches any of its vendors.')
     stock_qty = fields.Float(
         string='Stock', readonly=True, aggregator='max',
         help='Current on-hand quantity in the warehouse of the order\'s point of sale.')
