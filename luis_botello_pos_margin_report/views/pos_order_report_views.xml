@@ -115,12 +115,16 @@
         </field>
     </record>
 
-    <!-- Pivote del análisis: filas por producto (el código se añade al exportar a Excel) -->
+    <!-- Pivote del análisis: filas por producto. Su js_class propio hace que, al
+         exportar a Excel, el código vaya en su propia columna (solo en este pivote) -->
     <record id="view_luis_botello_report_pos_order_pivot_code" model="ir.ui.view">
         <field name="name">luis.botello.report.pos.order.pivot.code</field>
         <field name="model">report.pos.order</field>
         <field name="inherit_id" ref="point_of_sale.view_report_pos_order_pivot"/>
         <field name="arch" type="xml">
+            <xpath expr="/pivot" position="attributes">
+                <attribute name="js_class">pos_order_report_pivot</attribute>
+            </xpath>
             <field name="product_categ_id" position="replace">
                 <field name="product_id" type="row"/>
             </field>
