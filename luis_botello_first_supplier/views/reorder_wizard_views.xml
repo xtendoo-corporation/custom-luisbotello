@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="first_supplier_reorder_wizard_form" model="ir.ui.view">
+        <field name="name">first.supplier.reorder.wizard.form</field>
+        <field name="model">first.supplier.reorder.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reordenar proveedores según la última compra">
+                <field name="state" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                    Se revisará cada producto y su último proveedor (compra
+                    confirmada o factura de proveedor publicada) pasará a ser
+                    el primero de la lista. Primero se hace una simulación
+                    que no modifica nada.
+                </div>
+                <field name="summary" invisible="not summary"/>
+                <field name="line_ids" invisible="state == 'draft'">
+                    <list>
+                        <field name="template_id"/>
+                        <field name="current_partner_id"/>
+                        <field name="new_partner_id"/>
+                        <field name="last_date"/>
+                        <field name="source"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Simular" name="action_simulate" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button string="Volver a simular" name="action_simulate" type="object"
+                            invisible="state != 'simulated'"/>
+                    <button string="Aplicar cambios" name="action_apply" type="object"
+                            class="btn-primary" invisible="state != 'simulated'"
+                            confirm="Se reordenarán los proveedores de los productos de la lista. ¿Continuar?"/>
+                    <button string="Cerrar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="first_supplier_reorder_wizard_action" model="ir.actions.act_window">
+        <field name="name">Reordenar proveedores según la última compra</field>
+        <field name="res_model">first.supplier.reorder.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_first_supplier_reorder"
+              name="Reordenar proveedores (última compra)"
+              parent="purchase.menu_purchase_config"
+              action="first_supplier_reorder_wizard_action"
+              groups="purchase.group_purchase_manager"
+              sequence="90"/>
+</odoo>
